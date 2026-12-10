@@ -36,6 +36,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var callback: LibraryCallback
     @Inject lateinit var queuePersistence: QueuePersistence
     @Inject lateinit var scrobbler: Scrobbler
+    @Inject lateinit var playEvents: PlayEventTracker
     @Inject lateinit var mixExtender: MixExtender
     @Inject lateinit var replayGain: ReplayGainApplier
     @Inject lateinit var offlineSkipper: OfflineSkipper
@@ -65,6 +66,7 @@ class PlaybackService : MediaLibraryService() {
 
         queuePersistence.attach(player, scope)
         scrobbler.attach(player, scope)
+        playEvents.attach(player, scope)
         mixExtender.attach(player, scope)
         replayGain.attach(player, scope)
         offlineSkipper.attach(player)
@@ -91,6 +93,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         session?.let {
             watchers.forEach { w -> w.detach() }
+            playEvents.finish()
             // Last chance to keep the position. Written on the app scope: the main thread doesn't wait for the database.
             queuePersistence.saveOnShutdown(appScope)
             it.player.release()
