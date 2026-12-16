@@ -15,7 +15,9 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
+import androidx.annotation.OptIn
 import androidx.core.graphics.createBitmap
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
 import dev.gruebling.navi.core.ui.component.dotwaveLogoBitmap
 import kotlin.math.abs
@@ -214,6 +216,7 @@ internal object WidgetViews {
      * Through Media3's media button receiver, like a headset button: it starts the service if needed, and "play"
      * then resumes the saved queue. Next/previous can't go this way (Media3 only starts the service for "play").
      */
+    @OptIn(UnstableApi::class)
     private fun playPause(context: Context): PendingIntent {
         val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
             .setClass(context, MediaButtonReceiver::class.java)
