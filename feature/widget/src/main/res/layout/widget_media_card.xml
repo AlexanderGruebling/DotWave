@@ -40,7 +40,7 @@
             android:singleLine="true"
             android:text="@string/app_name"
             android:textAllCaps="true"
-            android:textColor="#FF9A9A9A"
+            android:textColor="@color/widget_text_secondary_dark"
             android:textSize="11sp" />
 
         <ImageView
@@ -97,7 +97,7 @@
                 android:fontFamily="sans-serif"
                 android:singleLine="true"
                 android:text="@string/widget_nothing_playing"
-                android:textColor="#FF9A9A9A"
+                android:textColor="@color/widget_text_secondary_dark"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -142,7 +142,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:textColor="#FF9A9A9A"
+            android:textColor="@color/widget_text_secondary_dark"
             android:textSize="11sp" />
 
         <ImageView
@@ -159,7 +159,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:textColor="#FF9A9A9A"
+            android:textColor="@color/widget_text_secondary_dark"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

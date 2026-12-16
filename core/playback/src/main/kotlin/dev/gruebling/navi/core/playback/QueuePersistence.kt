@@ -1,9 +1,11 @@
 package dev.gruebling.navi.core.playback
 
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import dev.gruebling.navi.core.data.di.IoDispatcher
 import dev.gruebling.navi.core.database.dao.PlaybackDao
@@ -21,6 +23,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Saves the queue to Room (debounced, plus position every 15 s while playing) and restores it. */
+@OptIn(UnstableApi::class)
 class QueuePersistence @Inject constructor(
     private val dao: PlaybackDao,
     @IoDispatcher private val io: CoroutineDispatcher,

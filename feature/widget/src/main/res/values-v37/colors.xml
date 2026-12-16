@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A notch more contrast: the glass backgrounds let bright or dark wallpapers through. -->
+    <color name="widget_text_secondary_dark">#FFB3B3B3</color>
+    <color name="widget_text_secondary_light">#FF444444</color>
+</resources>

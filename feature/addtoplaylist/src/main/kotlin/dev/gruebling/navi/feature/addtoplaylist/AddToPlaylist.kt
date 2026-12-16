@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -51,9 +52,10 @@ import dev.gruebling.navi.core.ui.R as UiR
 @Composable
 fun AddToPlaylist(songIds: List<String>?, onDismiss: () -> Unit, viewModel: AddToPlaylistViewModel = hiltViewModel()) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(viewModel) {
         viewModel.results.collect { r ->
-            val text = context.getString(if (r.success) R.string.add_to_playlist_added else R.string.add_to_playlist_failed, r.playlistName)
+            val text = resources.getString(if (r.success) R.string.add_to_playlist_added else R.string.add_to_playlist_failed, r.playlistName)
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
     }

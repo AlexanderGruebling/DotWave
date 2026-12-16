@@ -1,11 +1,14 @@
 package dev.gruebling.navi.core.download
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
@@ -32,7 +35,8 @@ class DownloadWorker @AssistedInject constructor(
             // continues in the next run if it is stopped.
         }
         val outcome = sync.run { done, total ->
-            notificationManager().notify(NOTIFICATION_ID, notification(done, total))
+            // Android 13+ drops it without the permission; the foreground job still shows in the task manager.
+            if (canNotify()) notificationManager().notify(NOTIFICATION_ID, notification(done, total))
         }
         return when (outcome) {
             DownloadSync.Outcome.Done, DownloadSync.Outcome.Incomplete -> Result.success()
@@ -82,6 +86,9 @@ class DownloadWorker @AssistedInject constructor(
             )
         }
     }
+
+    private fun canNotify() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     private fun notificationManager() = applicationContext.getSystemService(NotificationManager::class.java)
 

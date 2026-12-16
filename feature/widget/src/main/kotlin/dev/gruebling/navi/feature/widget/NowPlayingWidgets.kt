@@ -9,9 +9,11 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.net.Uri
 import android.os.SystemClock
+import androidx.annotation.OptIn
 import androidx.core.graphics.createBitmap
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -168,6 +170,7 @@ class NowPlayingWidgets @Inject constructor(
         }
     }
 
+    @OptIn(UnstableApi::class)
     private suspend fun saved(): NowPlaying? {
         val saved = queuePersistence.load() ?: return null
         val item = saved.mediaItems.getOrNull(saved.startIndex) ?: return null

@@ -21,8 +21,19 @@ import dev.gruebling.navi.core.ui.R as UiR
  */
 internal object DotText {
 
-    /** [text] in upper case, wrapped into at most [maxLines] lines of [widthDp], the last one ellipsized. */
-    fun render(context: Context, text: String, sizeSp: Float, widthDp: Int, maxLines: Int, @ColorInt color: Int): Bitmap? {
+    /**
+     * [text] in upper case, wrapped into at most [maxLines] lines of [widthDp], the last one ellipsized. With
+     * [maxHeightPx], uses fewer lines where they wouldn't fit (but always at least one).
+     */
+    fun render(
+        context: Context,
+        text: String,
+        sizeSp: Float,
+        widthDp: Int,
+        maxLines: Int,
+        @ColorInt color: Int,
+        maxHeightPx: Int = Int.MAX_VALUE,
+    ): Bitmap? {
         val metrics = context.resources.displayMetrics
         val width = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, widthDp.toFloat(), metrics).toInt()
         if (width <= 0) return null
@@ -34,11 +45,12 @@ internal object DotText {
             this.color = color
         }
         val upper = text.uppercase()
-        val layout = StaticLayout.Builder.obtain(upper, 0, upper.length, paint, width)
-            .setMaxLines(maxLines)
+        fun layout(lines: Int) = StaticLayout.Builder.obtain(upper, 0, upper.length, paint, width)
+            .setMaxLines(lines)
             .setEllipsize(TextUtils.TruncateAt.END)
             .setIncludePad(false)
             .build()
+        val layout = (maxLines downTo 2).asSequence().map(::layout).firstOrNull { it.height <= maxHeightPx } ?: layout(1)
         val textWidth = ceil((0 until layout.lineCount).maxOf { layout.getLineWidth(it) }).toInt().coerceIn(1, width)
         return createBitmap(textWidth, layout.height.coerceAtLeast(1)).apply {
             density = metrics.densityDpi

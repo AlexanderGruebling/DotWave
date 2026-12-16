@@ -15,7 +15,9 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
+import androidx.annotation.OptIn
 import androidx.core.graphics.createBitmap
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
 import dev.gruebling.navi.core.ui.component.dotwaveLogoBitmap
 import kotlin.math.abs
@@ -52,6 +54,8 @@ internal const val PROGRESS_BARS = 40
 
 private const val WHITE = 0xFFFFFFFF.toInt()
 private const val ACCENT = 0xFFD71921.toInt()
+/** Unplayed bars: translucent, so they sit on the glass background (same grey as before on the solid one). */
+private const val BAR_OFF = 0x26FFFFFF
 
 private val DOT_IDS = intArrayOf(
     R.id.widget_dot_0, R.id.widget_dot_1, R.id.widget_dot_2, R.id.widget_dot_3, R.id.widget_dot_4, R.id.widget_dot_5,
@@ -75,7 +79,10 @@ internal object WidgetViews {
         manager.idsOf<PlayerWidget>(context)?.forEach { id ->
             val (width, height) = DotText.sizeDp(manager, id, fallback = 320 to 150)
             // Text column = widget - padding - square cover - gap.
-            val title = DotText.render(context, now?.title ?: context.getString(UiR.string.app_name), 22f, width - height - 16, 2, WHITE)
+            val title = DotText.render(
+                context, now?.title ?: context.getString(UiR.string.app_name), 22f, width - height - 16, 2, WHITE,
+                maxHeightPx = playerTitleHeightPx(context, height, withLabel = now != null),
+            )
             manager.updateAppWidget(id, player(context, R.layout.widget_player, now, cover).withDotTitle(title))
         }
         manager.idsOf<PlayerSmallWidget>(context)?.let {
@@ -162,6 +169,20 @@ internal object WidgetViews {
         }
     }
 
+    /**
+     * Room for the 4×2 player's title: the text block (widget height - padding - controls, see widget_player.xml)
+     * minus the "now playing" label, the artist line and the margins. Text lines follow the user's font size.
+     */
+    private fun playerTitleHeightPx(context: Context, heightDp: Int, withLabel: Boolean): Int {
+        val metrics = context.resources.displayMetrics
+        fun dp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, metrics)
+        fun line(sizeSp: Float) = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics) }.fontSpacing
+        val block = dp(heightDp - 32f - 48f)
+        val label = if (withLabel) line(10f) else 0f
+        val artist = dp(4f) + line(13f)
+        return (block - label - dp(6f) - artist).toInt()
+    }
+
     /** The waveform's share of the card: width minus paddings, the two times and their gaps. */
     private fun barsWidthDp(manager: AppWidgetManager, id: Int) = DotText.sizeDp(manager, id, fallback = 320 to 150).first - 130
 
@@ -195,6 +216,7 @@ internal object WidgetViews {
      * Through Media3's media button receiver, like a headset button: it starts the service if needed, and "play"
      * then resumes the saved queue. Next/previous can't go this way (Media3 only starts the service for "play").
      */
+    @OptIn(UnstableApi::class)
     private fun playPause(context: Context): PendingIntent {
         val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
             .setClass(context, MediaButtonReceiver::class.java)
@@ -228,7 +250,7 @@ private object ProgressBars {
                 val barHeight = dp(min(22f, 5f + abs(sin(i * 0.9f) * 9f + sin(i * 0.37f) * 7f)))
                 val left = i * (barWidth + gap)
                 rect.set(left, (height - barHeight) / 2, left + barWidth, (height + barHeight) / 2)
-                paint.color = if (i < lit) ACCENT else 0xFF3A3A3A.toInt()
+                paint.color = if (i < lit) ACCENT else BAR_OFF
                 canvas.drawRoundRect(rect, dp(1.5f), dp(1.5f), paint)
             }
         }
