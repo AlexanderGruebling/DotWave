@@ -6,6 +6,18 @@ written in Kotlin with Jetpack Compose and Media3.
 Built for a personal Navidrome server: fast startup, smooth scrolling, works with what is cached when the
 network is slow, and streams in a sensible quality on mobile data.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="24%" alt="Home: listening streak, Around now and Rediscover cards">
+  <img src="docs/screenshots/player.png" width="24%" alt="Full player with waveform seek bar and synced lyrics">
+  <img src="docs/screenshots/you.png" width="24%" alt="You tab: minutes listened, plays, listening clock and top songs">
+  <img src="docs/screenshots/artist.png" width="24%" alt="Artist page with your most played songs">
+</p>
+<p align="center">
+  <img src="docs/screenshots/albums.png" width="24%" alt="Library: album grid">
+  <img src="docs/screenshots/search.png" width="24%" alt="Search with artists, albums and songs">
+  <img src="docs/screenshots/widgets.png" width="24%" alt="Home screen widgets: 4×2 player and media card">
+</p>
+
 ## Features
 
 - **Home**: playlists grouped into *Charts*, *Für dich* (smart playlists) and *Meine Playlists*, with a "new"
