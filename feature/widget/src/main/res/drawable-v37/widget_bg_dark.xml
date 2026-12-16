@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Glass, as in Nothing OS 5 (Android 17): a tinted, see-through surface with a faint light rim. App widgets can't blur
+  what's behind them (RemoteViews has no backdrop blur), so the tint stays dark enough for white text on any wallpaper.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#CC121212"
+                android:startColor="#A8202020" />
+            <corners android:radius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1dp" android:color="#2EFFFFFF" />
+            <corners android:radius="@dimen/widget_radius" />
+        </shape>
+    </item>
+</layer-list>
