@@ -128,13 +128,13 @@ added. Original-quality streams seek normally.
 The release build ships a baseline profile (`app/src/release/generated/baselineProfiles/`), so startup and the
 main screens are compiled ahead of time on install.
 
-Measured on a Nothing Phone 2a (Android 16), without → with the profile:
+Measured on a Nothing Phone 2a (Android 17, December 2026), without → with the profile:
 
 | | without | with |
 |---|---|---|
-| Startup until Home shows data (median) | 940 ms | 774 ms |
-| Home scroll, frame CPU time P99 | 17.9 ms | 8.6 ms |
-| Album grid scroll, frame CPU time P99 | 8.6 ms | 8.3 ms |
+| Startup until Home shows data (median) | 951 ms | 842 ms |
+| Home scroll, frame CPU time P99 | 18.8 ms | 13.5 ms |
+| Album grid scroll, frame CPU time P99 | 11.3 ms | 10.0 ms |
 
 On a low-end Samsung Galaxy A12 (Android 12), the profile matters much more:
 
