@@ -68,9 +68,7 @@ class Downloads @Inject constructor(
         settings.targets.map { target in it }.distinctUntilChanged().flatMapLatest { kept ->
             if (!kept) return@flatMapLatest flowOf(DownloadStatus.None)
             combine(library.observeSongIds(target), files.downloaded, phase) { ids, have, phase ->
-                val done = ids.count { it in have }
-                if (ids.isNotEmpty() && done == ids.size) DownloadStatus.Complete(ids.size)
-                else DownloadStatus.Partial(done, ids.size, phase)
+                statusOf(done = ids.count { it in have }, total = ids.size, phase)
             }
         }.distinctUntilChanged()
 
@@ -83,11 +81,16 @@ class Downloads @Inject constructor(
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun collection(target: DownloadTarget): Flow<DownloadedCollection> =
-        combine(library.observeInfo(target), status(target), library.observeSongIds(target), files.downloaded) { info, status, ids, _ ->
-            Triple(info, status, ids)
-        }.mapLatest { (info, status, ids) -> DownloadedCollection(target, info, status, files.sizeOf(ids)) }
+    private fun collection(target: DownloadTarget): Flow<DownloadedCollection> = combine(
+        library.observeInfo(target),
+        storedSongs(library.observeSongIds(target), files.downloaded, files::sizeOf),
+        phase,
+    ) { info, songs, phase ->
+        DownloadedCollection(target, info, statusOf(songs.done, songs.total, phase), songs.sizeBytes)
+    }.distinctUntilChanged()
+
+    private fun statusOf(done: Int, total: Int, phase: DownloadStatus.Phase): DownloadStatus =
+        if (total > 0 && done == total) DownloadStatus.Complete(total) else DownloadStatus.Partial(done, total, phase)
 
     suspend fun add(target: DownloadTarget) {
         settings.add(target)
@@ -139,6 +142,23 @@ class Downloads @Inject constructor(
         const val WORK_NAME = "downloads"
     }
 }
+
+/** How much of one collection is downloaded. */
+internal data class StoredSongs(val done: Int, val total: Int, val sizeBytes: Long)
+
+/**
+ * Follows how many of [songIds] are [downloaded] and their size. [sizeOf] reads every file, so it only runs when this
+ * collection's own files changed, not for each song some other collection downloads.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun storedSongs(
+    songIds: Flow<List<String>>,
+    downloaded: Flow<Set<String>>,
+    sizeOf: suspend (List<String>) -> Long,
+): Flow<StoredSongs> =
+    combine(songIds, downloaded) { ids, have -> ids.filter { it in have } to ids.size }
+        .distinctUntilChanged()
+        .mapLatest { (stored, total) -> StoredSongs(stored.size, total, sizeOf(stored)) }
 
 /** Logout: downloads belong to the account. */
 class DownloadsCleaner @Inject constructor(private val downloads: Downloads) : AccountCache {
